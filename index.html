@@ -57,50 +57,47 @@
  .map-picking { cursor: crosshair !important; }
  .map-picking .leaflet-grab { cursor: crosshair !important; }
  </style>
+ <link rel="stylesheet" href="workspace.css">
 </head>
-<body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
+<body class="flex flex-col overflow-hidden">
 
- <!-- Header -->
- <header class="bg-emerald-900 text-white p-3 shadow-lg shrink-0 z-20 flex justify-between items-center">
- <div class="flex items-center gap-2 px-2">
- <i data-lucide="tree-deciduous" class="w-6 h-6 text-emerald-400"></i>
+ <header class="app-header relative z-20">
+ <div class="app-brand">
+ <div class="brand-icon"><i data-lucide="tree-deciduous" class="w-6 h-6" aria-hidden="true"></i></div>
  <div>
- <h1 class="text-lg font-bold leading-tight">Marteloscope tree data</h1>
- <p class="text-[10px] text-emerald-300 opacity-80" data-i18n="subtitle">Інструмент картування лісу</p>
+ <h1>Marteloscope tree data</h1>
+ <p data-i18n="subtitle">Інструмент картування лісу</p>
  </div>
  </div>
- <div class="flex items-center gap-2">
+ <div class="header-tools">
+ <div class="language-switch">
+ <button onclick="setLang('uk')" id="lang-uk" lang="uk" aria-label="Українська" aria-pressed="true">UA</button>
+ <button onclick="setLang('en')" id="lang-en" lang="en" aria-label="English" aria-pressed="false">EN</button>
+ </div>
  <input type="file" id="projectFileInput" accept=".json,.mtls" class="hidden" onchange="loadProjectFile(this)">
- <div class="flex items-center bg-emerald-950/60 rounded overflow-hidden text-[10px] font-bold mr-1 border border-emerald-700">
- <button onclick="setLang('uk')" id="lang-uk" class="px-2 py-1 transition">UA</button>
- <button onclick="setLang('en')" id="lang-en" class="px-2 py-1 transition">EN</button>
+ <details id="projectMenu" class="project-menu">
+ <summary><i data-lucide="folder" class="w-4 h-4" aria-hidden="true"></i><span data-i18n="project_menu">Проєкт</span></summary>
+ <div class="project-menu-items">
+ <button onclick="this.closest('details').open = false; saveProjectFile()" data-i18n="save_file">Зберегти у файл</button>
+ <button onclick="this.closest('details').open = false; document.getElementById('projectFileInput').click()" data-i18n="open_file">Відкрити проєкт</button>
+ <button onclick="this.closest('details').open = false; clearStorage()" class="project-reset" data-i18n="reset_project">Скинути проєкт</button>
  </div>
- <button onclick="saveProjectFile()" class="text-xs bg-emerald-800 hover:bg-emerald-700 px-2 py-1 rounded transition flex items-center gap-1" data-i18n-title="save_file_title">
- <i data-lucide="save" class="w-3 h-3"></i> <span data-i18n="save_file">Зберегти у файл</span>
- </button>
- <button onclick="document.getElementById('projectFileInput').click()" class="text-xs bg-emerald-800 hover:bg-emerald-700 px-2 py-1 rounded transition flex items-center gap-1" data-i18n-title="open_file_title">
- <i data-lucide="folder-open" class="w-3 h-3"></i> <span data-i18n="open_file">Відкрити проект</span>
- </button>
- <button onclick="clearStorage()" class="text-xs bg-emerald-800 hover:bg-red-700 px-2 py-1 rounded transition" data-i18n-title="reset_title">
- <span data-i18n="reset_project">Скинути проект</span>
+ </details>
+ <button type="button" id="mobileViewBtn" class="mobile-view" onclick="toggleMobileView()">
+ <i data-lucide="map" class="w-4 h-4" aria-hidden="true"></i><span id="mobileViewText">Карта</span>
  </button>
  </div>
  </header>
 
- <!-- Main Layout -->
- <div class="flex flex-grow overflow-hidden">
-
- <!-- Sidebar (Controls) -->
- <aside class="w-full md:w-[480px] bg-white shadow-xl z-10 flex flex-col overflow-hidden border-r border-slate-200">
-
- <!-- Tabs Navigation -->
- <div class="flex border-b border-slate-200 shrink-0 bg-slate-50 overflow-x-auto">
- <button onclick="switchTab('centers')" id="tab-centers" class="min-w-[70px] flex-1 py-3 text-[10px] sm:text-xs font-bold uppercase tracking-wide text-emerald-700 border-b-2 border-emerald-600 bg-white" data-i18n="tab_points">1. Точки</button>
- <button onclick="switchTab('trees')" id="tab-trees" class="min-w-[70px] flex-1 py-3 text-[10px] sm:text-xs font-bold uppercase tracking-wide text-slate-500 hover:text-emerald-600" data-i18n="tab_input">2. Ввід</button>
- <button onclick="switchTab('list')" id="tab-list" class="min-w-[70px] flex-1 py-3 text-[10px] sm:text-xs font-bold uppercase tracking-wide text-slate-500 hover:text-emerald-600" data-i18n="tab_table">3. Таблиця</button>
- <button onclick="switchTab('xy')" id="tab-xy" class="min-w-[70px] flex-1 py-3 text-[10px] sm:text-xs font-bold uppercase tracking-wide text-slate-500 hover:text-emerald-600" data-i18n="tab_xy">4. X/Y</button>
- <button onclick="switchTab('sylvo')" id="tab-sylvo" class="min-w-[70px] flex-1 py-3 text-[10px] sm:text-xs font-bold uppercase tracking-wide text-slate-500 hover:text-emerald-600" data-i18n="tab_sylvo">5. Sylvo</button>
- </div>
+ <div id="workspace" class="workspace" data-mobile-view="controls">
+ <aside id="workspace-sidebar" class="flex flex-col overflow-hidden">
+ <nav class="workspace-tabs" data-i18n-aria="sections">
+ <button onclick="switchTab('centers')" id="tab-centers" aria-current="true" data-i18n="tab_points">Точки</button>
+ <button onclick="switchTab('trees')" id="tab-trees" data-i18n="tab_input">Ввід</button>
+ <button onclick="switchTab('list')" id="tab-list" data-i18n="tab_table">Таблиця</button>
+ <button onclick="switchTab('xy')" id="tab-xy" data-i18n="tab_xy">X/Y</button>
+ <button onclick="switchTab('sylvo')" id="tab-sylvo" data-i18n="tab_sylvo">Sylvo</button>
+ </nav>
 
  <!-- Tab Content: Centers & Panoramas -->
  <div id="content-centers" class="flex-grow flex flex-col overflow-y-auto p-4 space-y-4">
@@ -213,7 +210,7 @@
  <tbody id="linksTableBody"></tbody>
  </table>
  </div>
- <div class="flex gap-2 mt-2">
+ <div class="link-form">
  <select id="newLinkFrom" class="flex-1 p-2 border rounded text-sm bg-white"></select>
  <input id="newLinkTo" list="centersDatalist" class="flex-1 p-2 border rounded text-sm bg-white" data-i18n-ph="ph_link_to_name" placeholder="Назва центру (напр. 1)">
  <datalist id="centersDatalist"></datalist>
@@ -291,7 +288,10 @@
  </button>
  </div>
  </div>
- <div class="flex-grow overflow-y-auto p-0">
+ <div class="tree-search">
+ <input type="search" id="treeSearch" data-i18n-ph="tree_search" data-i18n-aria="tree_search" placeholder="Знайти за номером або породою">
+ </div>
+ <div class="table-scroll" tabindex="0" role="region" data-i18n-aria="tree_list">
  <table class="w-full text-left text-xs">
  <thead class="bg-slate-100 text-slate-500 sticky top-0 z-10 shadow-sm">
  <tr>
@@ -381,7 +381,7 @@
  <i data-lucide="table-2" class="w-4 h-4"></i> <span data-i18n="sylvo_title">Експорт Sylvotech</span>
  </h3>
  <p class="text-[10px] text-indigo-700 mb-4">
- <span data-i18n="sylvo_desc">Вкажіть числові ID для кожної породи. Координати будуть взяті з поворотом, вказаним у вкладці 4.</span>
+ <span data-i18n="sylvo_desc">Вкажіть числові ID для кожної породи. Координати будуть взяті з поворотом, вказаним у вкладці X/Y.</span>
  </p>
 
  <!-- ID Search Block -->
@@ -420,14 +420,18 @@
  </aside>
 
  <!-- Map Area -->
- <main class="flex-grow relative bg-slate-200">
+ <main id="workspace-map" class="relative bg-slate-200" data-i18n-aria="map_view">
  <div id="map" class="h-full w-full"></div>
+ <button type="button" class="map-overview" onclick="showProjectOnMap()">
+ <i data-lucide="scan" class="w-4 h-4" aria-hidden="true"></i><span data-i18n="fit_project">Уся ділянка</span>
+ </button>
 
  <!-- Picking mode banner -->
  <div id="pickBanner" class="hidden absolute top-4 left-1/2 -translate-x-1/2 bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg z-[500] flex items-center gap-2">
  <i data-lucide="mouse-pointer-click" class="w-3 h-3"></i>
  <span id="pickBannerText">Клацніть на карті, щоб задати координати</span>
- <button onclick="togglePickOnMap()" class="ml-2 bg-emerald-900 hover:bg-red-600 px-2 py-0.5 rounded-full transition">Esc</button>
+ <button type="button" id="pickDoneBtn" onclick="finishMobilePick()" disabled class="bg-white text-emerald-900 px-2 py-1 rounded" data-i18n="pick_done">Готово</button>
+ <button type="button" id="pickCloseBtn" onclick="finishMobilePick()" class="bg-emerald-900 px-2 py-1 rounded" data-i18n="pick_close">Закрити</button>
  </div>
 
  <!-- Dynamic Legend (Moved to bottom left) -->
@@ -455,7 +459,7 @@
  </div>
 
  <!-- Notification Toast -->
- <div id="toast" class="fixed bottom-5 right-5 bg-slate-800 text-white px-4 py-2 rounded shadow-lg transform translate-y-20 transition-transform duration-300 z-[1000] text-sm flex items-center gap-2">
+ <div id="toast" role="status" class="fixed bottom-5 right-5 bg-slate-800 text-white px-4 py-2 rounded shadow-lg transform translate-y-20 transition-transform duration-300 z-[1000] text-sm flex items-center gap-2">
  <i data-lucide="info" class="w-4 h-4 text-blue-400"></i> <span id="toastMsg">Notification</span>
  </div>
 
@@ -542,7 +546,11 @@
  save_file: "Зберегти у файл", save_file_title: "Зберегти проект у файл на комп'ютері",
  open_file: "Відкрити проект", open_file_title: "Відкрити раніше збережений проект",
  reset_project: "Скинути проект", reset_title: "Скинути всі дані",
- tab_points: "1. Точки", tab_input: "2. Ввід", tab_table: "3. Таблиця", tab_xy: "4. X/Y", tab_sylvo: "5. Sylvo",
+ tab_points: "Точки", tab_input: "Ввід", tab_table: "Таблиця", tab_xy: "X/Y", tab_sylvo: "Sylvo",
+ sections: "Розділи проєкту", project_menu: "Проєкт", map_view: "Карта", controls_view: "Дані",
+ fit_project: "Уся ділянка", no_mapped_objects: "На карті ще немає точок або дерев",
+ tree_search: "Знайти за номером або породою", no_matching_trees: "За цим запитом дерев не знайдено",
+ pick_done: "Готово", pick_close: "Закрити",
  add_point: "Додати точку", add_center: "Додати центр", add_panorama: "Додати панораму",
  center: "Центр", panorama: "Панорама",
  mode_absolute: "Координати / GPS / Карта", mode_relative: "Від іншого центру",
@@ -573,7 +581,7 @@
  origin: "Центр координат (0,0)", choose_center: "Оберіть центр...", rotation: "Кут повороту (°)",
  download_xy: "Завантажити X/Y (.csv)", export_centers: "Експорт Центрів", export_panoramas: "Експорт Панорам",
  sylvo_title: "Експорт Sylvotech",
- sylvo_desc: "Вкажіть числові ID для кожної породи. Координати будуть взяті з поворотом, вказаним у вкладці 4.",
+ sylvo_desc: "Вкажіть числові ID для кожної породи. Координати будуть взяті з поворотом, вказаним у вкладці X/Y.",
  sylvo_search: "Пошук ID (Довідник)", ph_sylvo_search: "Почніть вводити назву або скорочення (напр. Береза, Бп)...",
  autofill: "Спроба автозаповнення", no_species: "Немає порід для відображення",
  download_sylvo: "Завантажити Sylvotech.csv",
@@ -636,7 +644,11 @@
  save_file: "Save to file", save_file_title: "Save the project as a file on your computer",
  open_file: "Open project", open_file_title: "Open a previously saved project",
  reset_project: "Reset project", reset_title: "Erase all data",
- tab_points: "1. Points", tab_input: "2. Input", tab_table: "3. Table", tab_xy: "4. X/Y", tab_sylvo: "5. Sylvo",
+ tab_points: "Points", tab_input: "Input", tab_table: "Table", tab_xy: "X/Y", tab_sylvo: "Sylvo",
+ sections: "Project sections", project_menu: "Project", map_view: "Map", controls_view: "Data",
+ fit_project: "Fit to plot", no_mapped_objects: "There are no points or trees on the map yet",
+ tree_search: "Find by number or species", no_matching_trees: "No trees match your search",
+ pick_done: "Done", pick_close: "Close",
  add_point: "Add point", add_center: "Add centre", add_panorama: "Add panorama",
  center: "Centre", panorama: "Panorama",
  mode_absolute: "Coordinates / GPS / Map", mode_relative: "From another centre",
@@ -667,7 +679,7 @@
  origin: "Origin of coordinates (0,0)", choose_center: "Choose a centre...", rotation: "Rotation angle (°)",
  download_xy: "Download X/Y (.csv)", export_centers: "Export centres", export_panoramas: "Export panoramas",
  sylvo_title: "Sylvotech export",
- sylvo_desc: "Set a numeric ID for every species. Coordinates use the rotation defined on tab 4.",
+ sylvo_desc: "Set a numeric ID for every species. Coordinates use the rotation defined on the X/Y tab.",
  sylvo_search: "ID lookup (reference list)", ph_sylvo_search: "Start typing a name or abbreviation (e.g. Birch, Бп)...",
  autofill: "Try auto-fill", no_species: "No species to show",
  download_sylvo: "Download Sylvotech.csv",
@@ -751,8 +763,11 @@
 
  ['uk','en'].forEach(l => {
  const b = document.getElementById('lang-' + l);
- if (b) b.className = 'px-2 py-1 transition ' + (lang === l ? 'bg-emerald-500 text-white' : 'text-emerald-300 hover:text-white');
+ b.setAttribute('aria-pressed', String(lang === l));
  });
+
+ document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+ updateMobileViewLabel();
 
  // Dynamic pieces
  setPointType(currentPointType);
@@ -830,10 +845,21 @@
  initOffline();
 
  applyLang();
+ document.getElementById('treeSearch').addEventListener('input', renderTreeTable);
+ const menu = document.getElementById('projectMenu');
+ document.addEventListener('click', event => {
+   if (menu.open && !menu.contains(event.target)) menu.open = false;
+ });
 
  // Esc cancels picking mode
  document.addEventListener('keydown', function(e) {
- if (e.key === 'Escape' && pickingMode) togglePickOnMap();
+ if (e.key !== 'Escape') return;
+ if (menu.open) {
+   menu.open = false;
+   menu.querySelector('summary').focus();
+ } else if (pickingMode) {
+   finishMobilePick();
+ }
  });
  };
 
@@ -887,6 +913,41 @@
  });
  }
 
+ const mobileLayout = window.matchMedia('(max-width: 767px)');
+
+ function updateMobileViewLabel() {
+   const mapVisible = document.getElementById('workspace').dataset.mobileView === 'map';
+   document.getElementById('mobileViewText').textContent = t(mapVisible ? 'controls_view' : 'map_view');
+ }
+
+ function showMobileView(view) {
+   if (!mobileLayout.matches) return;
+   document.getElementById('workspace').dataset.mobileView = view;
+   updateMobileViewLabel();
+   map.invalidateSize({pan: false});
+   if (view === 'controls' && !document.getElementById('content-xy').classList.contains('hidden')) updateXYPreview();
+ }
+
+ function toggleMobileView() {
+   const mapVisible = document.getElementById('workspace').dataset.mobileView === 'map';
+   if (mapVisible && pickingMode) togglePickOnMap();
+   showMobileView(mapVisible ? 'controls' : 'map');
+ }
+
+ function finishMobilePick() {
+   if (pickingMode) togglePickOnMap();
+   showMobileView('controls');
+   if (mobileLayout.matches) document.getElementById('pickMapBtn').focus();
+ }
+
+ function showProjectOnMap() {
+   const positions = [...centers, ...panoramas, ...trees]
+     .filter(point => Number.isFinite(point.lat) && Number.isFinite(point.lon))
+     .map(point => [point.lat, point.lon]);
+   if (!positions.length) { showToast(t('no_mapped_objects')); return; }
+   map.fitBounds(positions, {padding: [36, 58], maxZoom: 20});
+ }
+
  // --- Pick point on map ---
  window.togglePickOnMap = function() {
  pickingMode = !pickingMode;
@@ -897,6 +958,9 @@
  if (pickingMode) {
  setCenterMode('absolute');
  switchTab('centers');
+ showMobileView('map');
+ document.getElementById('pickDoneBtn').disabled = !pickMarker;
+ banner.classList.toggle('has-picked-coordinates', Boolean(pickMarker));
  btn.className = "w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded transition flex items-center justify-center gap-1";
  btn.innerHTML = '<i data-lucide="x" class="w-3 h-3"></i> ' + t('pick_cancel');
  mapEl.classList.add('map-picking');
@@ -914,6 +978,8 @@
  }
 
  function setPickedCoords(lat, lon) {
+ document.getElementById('pickDoneBtn').disabled = false;
+ document.getElementById('pickBanner').classList.add('has-picked-coordinates');
  document.getElementById('centerLat').value = lat.toFixed(6);
  document.getElementById('centerLon').value = lon.toFixed(6);
 
@@ -2496,7 +2562,16 @@
  function renderTreeTable() {
  const tbody = document.getElementById('treesTableBody');
  tbody.innerHTML = '';
- const sorted = [...trees].sort((a,b) => {
+ const query = document.getElementById('treeSearch').value.trim().toLocaleLowerCase();
+ const matching = trees.filter(item => !query || String(item.num).toLocaleLowerCase().includes(query)
+   || String(item.species ?? '').toLocaleLowerCase().includes(query));
+ if (query && !matching.length) {
+   const cell = tbody.insertRow().insertCell();
+   cell.colSpan = 7;
+   cell.className = 'p-4 text-slate-600';
+   cell.textContent = t('no_matching_trees');
+ }
+ const sorted = matching.sort((a,b) => {
  if(a.centerId !== b.centerId) return String(a.centerId).localeCompare(String(b.centerId));
  return parseFloat(a.num) - parseFloat(b.num);
  });
@@ -2568,10 +2643,10 @@
  ['centers', 'trees', 'list', 'xy', 'sylvo'].forEach(t => {
  document.getElementById(`content-${t}`).classList.add('hidden');
  const btn = document.getElementById(`tab-${t}`);
- btn.className = "min-w-[70px] flex-1 py-3 text-[10px] sm:text-xs font-bold uppercase tracking-wide text-slate-500 hover:text-emerald-600";
+ btn.removeAttribute("aria-current");
  });
  document.getElementById(`content-${tab}`).classList.remove('hidden');
- document.getElementById(`tab-${tab}`).className = "min-w-[70px] flex-1 py-3 text-[10px] sm:text-xs font-bold uppercase tracking-wide text-emerald-700 border-b-2 border-emerald-600 bg-white";
+ document.getElementById(`tab-${tab}`).setAttribute("aria-current", "true");
 
  if(tab === 'xy') setTimeout(updateXYPreview, 50);
  if(tab === 'sylvo') updateSylvoUI();
@@ -2663,12 +2738,16 @@
  if (type === 'center') p = centers.find(x => x.id === id);
  else p = panoramas.find(x => x.id === id);
 
- if(p) map.setView([p.lat, p.lon], 20);
+ if (p) {
+ showMobileView('map');
+ map.setView([p.lat, p.lon], 20);
+ }
  }
 
  window.zoomToTree = function(id) {
  const t = trees.find(x => x.id == id);
  if (t && t.lat != null && t.lon != null) {
+ showMobileView('map');
  map.setView([t.lat, t.lon], 21);
  if (t.marker) t.marker.openPopup();
  }
